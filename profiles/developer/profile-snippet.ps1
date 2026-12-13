@@ -150,10 +150,21 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
         $cyan = "`e[36m"
         $reset = "`e[0m"
 
+        # Only folders that are git repos get a row.
+        $repos = @(Get-ChildItem -Path $Path -Directory -ErrorAction SilentlyContinue |
+                Where-Object { Test-Path (Join-Path $_.FullName ".git") -PathType Container })
+
+        # The REPO column is 30 characters wide, or as wide as the
+        # longest repo name if that is more.
+        $nameWidth = 30
+        foreach ($dir in $repos) {
+            $nameWidth = [Math]::Max($nameWidth, $dir.Name.Length)
+        }
+
         # The box. The lines are exactly as wide as the columns below:
-        # 30, 10, 14 and 11 characters, plus one space of padding on
-        # each side.
-        $widths = 32, 12, 16, 13
+        # $nameWidth, 10, 14 and 11 characters, plus one space of
+        # padding on each side.
+        $widths = ($nameWidth + 2), 12, 16, 13
         $segments = $widths | ForEach-Object { "─" * $_ }
         $top = "┌" + ($segments -join "┬") + "┐"
         $mid = "├" + ($segments -join "┼") + "┤"
@@ -163,17 +174,13 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 
         ""
         "  $dim$top$reset"
-        "  $bar $head$("REPO".PadRight(30))$reset $bar $head$("BRANCH".PadRight(10))$reset $bar $head$("STATE".PadRight(14))$reset $bar $head$("SYNC".PadRight(11))$reset $bar"
+        "  $bar $head$("REPO".PadRight($nameWidth))$reset $bar $head$("BRANCH".PadRight(10))$reset $bar $head$("STATE".PadRight(14))$reset $bar $head$("SYNC".PadRight(11))$reset $bar"
         "  $dim$mid$reset"
 
         $total = 0
         $dirty = 0
 
-        foreach ($dir in Get-ChildItem -Path $Path -Directory -ErrorAction SilentlyContinue) {
-            if (-not (Test-Path (Join-Path $dir.FullName ".git") -PathType Container)) {
-                continue
-            }
-
+        foreach ($dir in $repos) {
             [string]$branch = git -C $dir.FullName branch --show-current
             $changes = git -C $dir.FullName status --porcelain
 
@@ -208,7 +215,7 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 
             # Pad each cell to its column width first, then color it -
             # the color codes are invisible but would count as characters.
-            "  $bar $bold$($dir.Name.PadRight(30))$reset $bar $cyan$($branch.PadRight(10))$reset $bar $stateColor$mark $($state.PadRight(12))$reset $bar $syncColor$($sync.PadRight(11))$reset $bar"
+            "  $bar $bold$($dir.Name.PadRight($nameWidth))$reset $bar $cyan$($branch.PadRight(10))$reset $bar $stateColor$mark $($state.PadRight(12))$reset $bar $syncColor$($sync.PadRight(11))$reset $bar"
 
             $total++
         }

@@ -124,6 +124,16 @@ Describe "repo-status (<_> profile)" -ForEach $snippetProfiles {
             Where-Object { $_ -match "^\s+[┌├└│]" }
         ($rows | ForEach-Object { $_.Length } | Select-Object -Unique).Count | Should -Be 1
     }
+
+    It "widens the first column to fit a long repo name" {
+        New-SyncedRepo -Name "alpha" | Out-Null
+        $long = "a-repo-name-well-over-thirty-characters-long"
+        git init -q (Join-Path $script:projects $long)
+        $rows = (Get-PlainOutput (repo-status -Path $script:projects)) -split "`n" |
+            Where-Object { $_ -match "^\s+[┌├└│]" }
+        ($rows -join "`n") | Should -Match "│ $long │"
+        @($rows | ForEach-Object { $_.Length } | Select-Object -Unique).Count | Should -Be 1
+    }
 }
 
 Describe "repo-status across profiles" {
