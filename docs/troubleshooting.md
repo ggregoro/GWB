@@ -35,6 +35,25 @@ if you're on an older checkout.
 
 ---
 
+## `gc` / `gp` no longer read files or registry values
+
+**Expected** — a deliberate change, not a bug.
+
+**Symptom**: after updating, `gc somefile.txt` tries to make a git
+commit instead of printing the file, and `gp` runs `git push` instead of
+`Get-ItemProperty`.
+
+**Cause**: the profiles now carry GLB's git shortcuts, and `gc`
+(commit) and `gp` (push) share names with PowerShell's built-in
+aliases. As with `ls` above, a built-in alias would win over the
+function, so the profile removes those two aliases first. The cmdlets
+themselves are untouched: use `Get-Content` (or `cat`, which GWB points
+at `bat`) and `Get-ItemProperty` by name. To get the old aliases back,
+delete the git block from your `$PROFILE` managed block (a later
+`gwb restore` puts it back).
+
+---
+
 ## A newly-installed tool isn't found on `PATH`
 
 **Confirmed** — hit directly while building and verifying GWB.

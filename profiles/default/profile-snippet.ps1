@@ -217,6 +217,31 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
     }
 }
 
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    # Git shortcuts - the same names and commands as GLB's shell aliases.
+    # PowerShell aliases can't carry arguments, so each one is a small
+    # function; @args passes along whatever is typed after it
+    # (`gc "message"`, `ga .`, `gcheck main`).
+    # `gc` (Get-Content) and `gp` (Get-ItemProperty) are built-in
+    # aliases, and an alias always wins over a same-named function (see
+    # `ls` above), so those two are removed first. Get-Content and
+    # Get-ItemProperty themselves still work by their full names.
+    # GLB's `gcredential` (credential.helper store) is left out on
+    # purpose: Git for Windows already uses Git Credential Manager, and
+    # `store` would replace it with a plain-text password file.
+    Remove-Item -Path Alias:gc -Force -ErrorAction SilentlyContinue
+    Remove-Item -Path Alias:gp -Force -ErrorAction SilentlyContinue
+    function gs     { git status @args }
+    function ga     { git add @args }
+    function gc     { git commit -m @args }
+    function gp     { git push @args }
+    function gpl    { git pull @args }
+    function gst    { git stash @args }
+    function gsp    { git stash; git pull @args }
+    function gfo    { git fetch origin @args }
+    function gcheck { git checkout @args }
+}
+
 if (Get-Command starship -ErrorAction SilentlyContinue) {
     Invoke-Expression ((&starship init powershell) -join "`n")
 }

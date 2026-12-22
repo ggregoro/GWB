@@ -22,6 +22,17 @@ This project follows a simple versioning approach:
   third-party material is credited.
 
 ### Added
+- **Git shortcuts in every profile (`default`, `developer`, `server`)** —
+  the same names as GLB's shell aliases: `gs` (status), `ga` (add),
+  `gc "message"` (commit -m), `gp` (push), `gpl` (pull), `gst` (stash),
+  `gsp` (stash, then pull), `gfo` (fetch origin), `gcheck` (checkout).
+  Each is a small function, so extra arguments pass through
+  (`ga .`, `gcheck main`). **`gc` and `gp` replace PowerShell's built-in
+  `gc` (Get-Content) and `gp` (Get-ItemProperty) aliases** — type the
+  full cmdlet names for those. GLB's `gcredential` is left out: Git for
+  Windows already uses Git Credential Manager, and `credential.helper
+  store` would swap it for a plain-text password file. Tests in
+  `tests/GitAliases.Tests.ps1`.
 - **`fastfetch` and `cpufetch` in the `developer` and `server`
   profiles** — they were only in `default`, though both say they share
   its CLI foundation. Type `fastfetch` for a system summary or
